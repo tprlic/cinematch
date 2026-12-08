@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 
 from backend.movies import movies
 
@@ -37,3 +37,31 @@ def get_movie(movie_id: int):
         status_code=404,
         detail="Film nije pronađen",
     )
+
+
+
+@app.get("/recommendations")
+def get_recommendations(
+    genre: str | None = None,
+    min_rating: float = Query(default=0, ge=0, le=10),
+):
+    results = movies
+
+    if genre:
+        results = [
+            movie
+            for movie in results
+            if movie["genre"].lower() == genre.lower()
+        ]
+
+    results = [
+        movie
+        for movie in results
+        if movie["rating"] >= min_rating
+    ]
+
+    return {
+        "count": len(results),
+        "recommendations": results,
+    }
+
